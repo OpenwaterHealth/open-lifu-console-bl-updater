@@ -6,7 +6,7 @@ DFU, where the host installs the application.
 
 It moves a research unit to the research bootloader it embeds. The first use is units on
 bootloader **1.0.x** (shipped with console app 1.2.6, bootloader `1.0.3-rc.1`) to bootloader **1.1.x**; since it is signed at
-1.3.0 (see "Versions"), it also moves a unit on an older 1.1.x research bootloader to the
+1.3.1 (see "Versions"), it also moves a unit on an older 1.1.x research bootloader to the
 embedded one, e.g. 1.1.0-rc.N to the 1.1.0 release. Bootloader 1.1.0
 moves the end of the slot and adds the preset page, so those units need it before
 console app 1.3.x. Both bootloaders trust the same research key, and this image is
@@ -69,23 +69,26 @@ The image (about 52 KB) stays below page 61, so it fits both slots.
 ## Versions
 
 The **release tag** (e.g. `1.0.0`) versions this repository. The image is signed with
-**`FW_VERSION` = 1.3.0** (FwVersion 2144), the version of the console application released
+**`FW_VERSION` = 1.3.1** (FwVersion 2145), the version of the console application released
 with it. `build.yml` pins it:
 
 - A bootloader refuses an image below the installed application or its anti-rollback floor.
-  1.3.0 is at or above every application the updater runs over: console 1.2.x on a 1.0.x
-  bootloader, and 1.3.0 on a 1.1.x bootloader (every 1.3.0-rc.N signs as 1.3.0). So it moves
-  both to the embedded bootloader.
+  1.3.1 is at or above every application the updater runs over: console 1.2.x, 1.3.0 and
+  1.3.1 on a 1.0.x bootloader (a unit given the application before its bootloader), and
+  1.3.0 / 1.3.1 on a 1.1.x bootloader (every 1.3.x-rc.N signs as its 1.3.x). So it moves
+  all of them to the embedded bootloader.
 - It is no higher than the application installed after it. On success the floor is erased
   anyway; if the updater refuses (option bytes not open), nothing is written, the floor is at
-  most 1.3.0, and the release application still installs.
+  most 1.3.1, and the release application still installs.
 - Raise it with the application. When the console application moves to 1.3.1 or later, sign the
   updater at that version, or units on the newer application refuse it. The SDK refuses
   before DFU when the updater is signed below the installed application.
 
 Before this, the updater was signed 1.2.31 (2143): above every fielded 1.2.x application
 and below 1.3.0. That only ran on 1.0.x bootloaders; a 1.1.x bootloader with a 1.3.0
-application refused it.
+application refused it. Release 1.0.0 was signed 1.3.0 (2144); it was not raised when console
+1.3.1 was released, so a 1.0.x unit that was given console 1.3.1 before its bootloader (the
+test app's console update, 2026-12) refused it. 1.0.1 is signed 1.3.1 (2145).
 
 ## Build
 
@@ -105,7 +108,7 @@ anything in flash. Signing it:
 
 ```sh
 python -m openlifu_sdk.io.LIFUCrypto sign --keys <research keys dir> \
-    --firmware build/Release/open-lifu-console-bl-updater.bin --version 1.3.0 --output updater-signed.bin
+    --firmware build/Release/open-lifu-console-bl-updater.bin --version 1.3.1 --output updater-signed.bin
 ```
 
 ## CI
